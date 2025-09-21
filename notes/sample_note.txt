@@ -1,0 +1,44 @@
+Admission Note – Cardiology Service
+Date: 2025-09-20 08:45
+Facility: General Hospital, Cardiology Ward
+
+Chief complaint
+Intermittent chest pressure for 2 days, worse with exertion, relieved partially by rest.
+
+History of present illness
+58-year-old male with known hypertension and type 2 diabetes mellitus. Pain began on 2025-09-18 while walking to work. Described as tightness, 6/10, radiates to left shoulder, associated with mild dyspnea and diaphoresis. No syncope. Took 2 tabs sublingual nitroglycerin at home without full relief. Denies fever or cough.
+
+Past medical history
+Hypertension (dx 2014), T2DM (dx 2016), hyperlipidemia. No prior MI or PCI. Smoked 10 pack-years, quit in 2019.
+
+Medications prior to admission
+Metformin 500 mg BID, Empagliflozin 10 mg daily, Amlodipine 5 mg daily, Atorvastatin 40 mg nightly, Aspirin 81 mg daily, Nitroglycerin 0.4 mg SL PRN chest pain.
+
+Allergies
+Penicillin – rash.
+
+Vital signs on arrival (ED 2025-09-20 08:30)
+BP 156/92 mmHg, HR 98 bpm, RR 18/min, Temp 37.2°C, SpO₂ 96% on room air, BMI 29 kg/m².
+
+Physical exam
+Alert, in mild distress. JVP not elevated. Lungs clear. Regular rhythm, no murmurs, no edema.
+
+Diagnostics
+ECG: sinus rhythm, 1 mm ST depression in V4–V6.
+Labs: hs-Troponin-I 18 ng/L at 09:00 → repeat 32 ng/L at 12:00; HbA1c 7.8%; LDL-C 124 mg/dL; Cr 1.1 mg/dL; K 4.3 mmol/L.
+CXR: no acute infiltrate. Bedside echo: LV EF ~55%, no regional wall motion abnormality.
+
+Assessment
+Unstable angina vs. NSTEMI in patient with HTN/DM and dyslipidemia; TIMI score 3. Hyperglycemia suboptimally controlled.
+
+Plan
+1) Admit to Cardiology Unit, continuous telemetry.
+2) Antiplatelet: Aspirin 325 mg load then 81 mg daily; add Ticagrelor 90 mg BID.
+3) Anti-ischemia: Metoprolol tartrate 25 mg BID; Nitroglycerin infusion 5–20 mcg/min titrate to pain/BP.
+4) Statin: Atorvastatin 80 mg tonight.
+5) Anticoagulation: Enoxaparin 1 mg/kg SC q12h unless contraindicated.
+6) Labs: repeat troponin q6h × 2; BMP, Mg daily.
+7) Imaging: Coronary CT angiography Monday 2025-09-22; consider diagnostic cath if pain recurs.
+8) Diabetes: continue Metformin 500 mg BID; sliding-scale insulin before meals.
+9) Disposition: expected observation 48–72 hours; follow-up in Cardiology Clinic in 2 weeks.
+Attending: Dr. Jane Smith

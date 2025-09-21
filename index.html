@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Healthcare AI Demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root { --card:#fff; --border:#e5e7eb; --muted:#6b7280; }
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#fafafa;margin:0;padding:24px}
+    .wrap{max-width:1180px;margin:0 auto}
+    h1{margin:0 0 8px}
+    .sub{color:var(--muted);margin:0 0 20px}
+    .grid{display:grid;grid-template-columns:1fr;gap:20px}
+    @media(min-width:1024px){.grid{grid-template-columns:1.2fr .8fr}}
+    .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+    .muted{color:var(--muted);font-size:12px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px 10px;border-bottom:1px solid #f0f0f0;text-align:left;font-size:14px}
+    thead tr{background:#f8fafc}
+    tr:hover td{background:#fafafa}
+    .toolbar{display:flex;gap:10px;align-items:center;margin:8px 0 12px}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid #e5e7eb;font-size:12px}
+    .tag-PERSON{background:#fef3c7;border-color:#facc15}
+    .tag-ORGANIZATION{background:#e0f2fe;border-color:#38bdf8}
+    .tag-LOCATION{background:#dcfce7;border-color:#22c55e}
+    .tag-DATE{background:#fae8ff;border-color:#e879f9}
+    .tag-QUANTITY{background:#ffe4e6;border-color:#fb7185}
+    .tag-TITLE{background:#ede9fe;border-color:#a78bfa}
+    .tag-EVENT{background:#f1f5f9;border-color:#cbd5e1}
+    .tag-COMMERCIAL_ITEM{background:#ffedd5;border-color:#fb923c}
+    .tag-OTHER{background:#eef2ff;border-color:#6366f1}
+    .chip{display:inline-block;background:#eef2ff;border:1px solid #c7d2fe;padding:2px 8px;border-radius:999px;margin-right:6px}
+    .footer{margin-top:8px;color:var(--muted);font-size:12px}
+    .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);padding:8px 12px;border-radius:10px;background:#fff;cursor:pointer}
+    .btn:active{transform:translateY(1px)}
+    h3{margin:14px 0 8px;font-size:16px}
+    input[type="number"],input[type="text"]{width:100%;padding:6px;border:1px solid #ddd;border-radius:8px}
+    label{font-size:12px;color:#111;display:flex;flex-direction:column;gap:6px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Healthcare AI Demo</h1>
+  <p class="sub">API: forecast (7d) · high-risk readmit (30d) · entities · patient-friendly summary · ops roster · hospital settings</p>
+
+  <div class="grid">
+    <!-- Forecast chart -->
+    <div class="card">
+      <h2>Visits Forecast (next 7 days)</h2>
+      <canvas id="forecastChart" height="150"></canvas>
+      <div id="forecastMeta" class="muted">loading…</div>
+    </div>
+
+    <!-- High-risk table -->
+    <div class="card">
+      <h2>Top High-Risk Patients</h2>
+      <table id="riskTable">
+        <thead><tr><th>#</th><th>Patient ID</th><th>Risk score</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="footer" id="riskNote">loading…</div>
+    </div>
+  </div>
+
+  <!-- Entities (Comprehend) -->
+  <div class="card" style="margin-top:20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <h2 style="margin:0">Entities (Comprehend)</h2>
+      <button class="btn" id="exportEnts">Export entities (CSV)</button>
+    </div>
+    <div class="toolbar">
+      <span class="muted">Min score</span>
+      <input id="minScore" type="range" min="0" max="100" step="1" value="70"
+             oninput="document.getElementById('minScoreVal').textContent=this.value+'%'">
+      <span id="minScoreVal" class="muted">70%</span>
+      <input id="searchBox" type="text" placeholder="Search text…" style="margin-left:auto">
+    </div>
+    <div class="muted" style="margin-bottom:8px">
+      Types:
+      <span class="chip">PERSON</span><span class="chip">DATE</span><span class="chip">ORGANIZATION</span>
+      <span class="chip">LOCATION</span><span class="chip">QUANTITY</span><span class="chip">OTHER</span>
+    </div>
+    <table id="entsTable">
+      <thead><tr><th>Type</th><th>Text</th><th>Score</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="footer" id="entsNote">loading…</div>
+  </div>
+
+  <!-- Patient-friendly Summary -->
+  <div class="card" style="margin-top:20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <h2 style="margin:0">Patient-friendly Summary (EN)</h2>
+      <button class="btn" id="refreshSummary">Refresh</button>
+    </div>
+    <div id="sumText" class="muted" style="white-space:pre-wrap;margin-top:8px">loading…</div>
+    <div class="muted" id="sumTime" style="margin-top:4px"></div>
+  </div>
+
+  <!-- Hospital Settings (Config Center) -->
+  <div class="card" style="margin-top:20px">
+    <h2 style="margin:0 0 8px">Hospital Settings</h2>
+    <div class="muted" id="cfgHint">Configure shift hours, utilization, throughputs, admission ratios, beds, imaging…</div>
+
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px">
+      <label>Shift hours
+        <input id="cfg_shift_hours" type="number" min="4" max="24" step="1" value="8">
+      </label>
+      <label>Target utilization
+        <input id="cfg_util" type="number" min="0.5" max="0.99" step="0.01" value="0.85">
+      </label>
+    </div>
+
+    <h3>ED</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+      <label>ED dr/hr <input id="ed_dr" type="number" step="0.1" value="2.4"></label>
+      <label>ED rn/hr <input id="ed_rn" type="number" step="0.1" value="4.5"></label>
+      <label>ED admit ratio <input id="ed_adm" type="number" step="0.01" value="0.18"></label>
+    </div>
+
+    <h3>Radiology</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+      <label>Scan ratio <input id="rad_ratio" type="number" step="0.01" value="0.55"></label>
+      <label>Scans/hr/machine <input id="rad_ph" type="number" step="0.1" value="7.0"></label>
+      <label>Peak share <input id="rad_peakshare" type="number" step="0.05" value="0.40"></label>
+    </div>
+
+    <h3>Beds</h3>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <label>Target occupancy <input id="beds_occ" type="number" step="0.01" value="0.85"></label>
+      <label>LOS InternalMed <input id="los_im" type="number" step="0.1" value="4.0"></label>
+      <label>LOS Cardiology  <input id="los_card" type="number" step="0.1" value="3.0"></label>
+      <label>LOS Pediatrics   <input id="los_ped" type="number" step="0.1" value="2.0"></label>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button class="btn" id="cfgSave">Save</button>
+      <button class="btn" id="cfgReset">Reset to defaults</button>
+      <span class="muted" id="cfgStatus"></span>
+    </div>
+  </div>
+
+  <!-- Operations: staffing & capacity -->
+  <div class="card" style="margin-top:20px">
+    <h2>Operations: Staffing & Capacity (next 7 days)</h2>
+    <div class="muted" id="opsMeta">loading…</div>
+
+    <h3>Recommended staffing per shift</h3>
+    <table id="opsStaff"><thead>
+      <tr><th>Date</th><th>Dept</th><th>Visits</th><th>Doctors</th><th>Nurses</th></tr>
+    </thead><tbody></tbody></table>
+
+    <h3>Beds (steady-state estimate)</h3>
+    <table id="opsBeds"><thead>
+      <tr><th>Dept</th><th>Beds needed</th><th>LOS (days)</th><th>Target occupancy</th></tr>
+    </thead><tbody></tbody></table>
+
+    <h3>Imaging (Radiology)</h3>
+    <table id="opsImg"><thead>
+      <tr><th>Date</th><th>Expected scans</th><th>Machines needed</th></tr>
+    </thead><tbody></tbody></table>
+  </div>
+</div>
+
+<script>
+/* ====== Config ====== */
+const BASE = 'https://1z0nf7yy1e.execute-api.ap-southeast-1.amazonaws.com'; // 如有 stage，末尾加 /dev 等
+
+/* ====== Utils ====== */
+async function getJSON(url){ const r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }
+function scorePct(x){ return (x*100).toFixed(1)+'%'; }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+function toCSV(rows){return rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')}
+
+/* ====== Forecast chart ====== */
+function drawForecast(data){
+  const labels = data.daily.map(d=>d.date);
+  const byDept = data.daily.map(d=>d.by_dept || d.byDept || {});
+  const total = byDept.map(x=>Object.values(x).reduce((a,b)=>a+(+b||0),0));
+  const ed = byDept.map(x=>x['ED'] ?? 0);
+  const ctx = document.getElementById('forecastChart').getContext('2d');
+  new Chart(ctx,{
+    type:'bar',
+    data:{ labels,
+      datasets:[
+        {type:'bar', label:'Total visits', data: total},
+        {type:'line', label:'ED', data: ed}
+      ]
+    },
+    options:{ responsive:true, interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'top'}}, scales:{y:{beginAtZero:true}} }
+  });
+  const peak = Math.max(...ed);
+  document.getElementById('forecastMeta').textContent =
+    `Generated at: ${data.generated_at} · Horizon: ${data.horizon_days} days · ED peak: ${peak}`;
+}
+
+/* ====== High-risk table ====== */
+function fillRiskTable(data){
+  const tb = document.querySelector('#riskTable tbody');
+  tb.innerHTML = '';
+  data.patients.slice(0,15).forEach((p,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td>${escapeHtml(p.patient_id)}</td><td>${scorePct(p.risk_score||0)}</td>`;
+    tb.appendChild(tr);
+  });
+  document.getElementById('riskNote').textContent =
+    `Generated at: ${data.generated_at} · Showing top ${Math.min(15,data.count)} of ${data.count}`;
+}
+
+/* ====== Entities table ====== */
+const TYPE_ORDER = ["PERSON","DATE","ORGANIZATION","LOCATION","QUANTITY","TITLE","EVENT","COMMERCIAL_ITEM","OTHER"];
+let entsCache = null;
+
+function renderEntities(raw, options={}){
+  const minScore = (options.minScore ?? 0)/100;
+  const kw = (options.keyword ?? '').trim().toLowerCase();
+  const items = (raw.entities||[])
+    .map(e=>({Text:e.Text, Type:e.Type||'OTHER', Score:e.Score ?? e.score ?? 0}))
+    .filter(e=>e.Score>=minScore)
+    .filter(e=>!kw || (e.Text||'').toLowerCase().includes(kw))
+    .sort((a,b)=>{
+      const ta = TYPE_ORDER.indexOf(a.Type); const tb = TYPE_ORDER.indexOf(b.Type);
+      if(ta !== tb) return (ta<0?999:ta) - (tb<0?999:tb);
+      const sd = (b.Score||0)-(a.Score||0); if(sd) return sd;
+      return (a.Text||'').localeCompare(b.Text||'');
+    });
+
+  const tb = document.querySelector('#entsTable tbody');
+  tb.innerHTML = '';
+  for(const e of items){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="pill tag-${e.Type}">${e.Type}</span></td>
+      <td>${escapeHtml(e.Text||'')}</td>
+      <td>${scorePct(e.Score||0)}</td>`;
+    tb.appendChild(tr);
+  }
+  document.getElementById('entsNote').textContent =
+    `Entities: ${items.length} · Min score: ${(minScore*100).toFixed(0)}%`;
+}
+
+document.getElementById('exportEnts').onclick=()=>{
+  const rows=[['Type','Text','Score']];
+  document.querySelectorAll('#entsTable tbody tr').forEach(tr=>{
+    const t=tr.children; rows.push([t[0].innerText.trim(), t[1].innerText.trim(), t[2].innerText.trim()]);
+  });
+  const blob=new Blob([toCSV(rows)],{type:'text/csv'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='entities.csv'; a.click(); URL.revokeObjectURL(url);
+};
+
+/* ====== Summary (Comprehend-rule version) ====== */
+async function fetchSummary(){
+  const el = document.getElementById('sumText');
+  el.textContent = 'loading…';
+  try{
+    const r = await getJSON(BASE + '/nlp/summary');
+    el.textContent = r.summary || 'No summary';
+    document.getElementById('sumTime').textContent = 'Last updated: ' + new Date().toLocaleString();
+  }catch(e){
+    el.textContent = '❌ Summary failed: ' + e.message;
+    console.error(e);
+  }
+}
+
+/* ====== Ops parameters: load/save/reset ====== */
+async function loadConfig(){
+  try{
+    const r = await fetch(BASE + '/ops/params');
+    const j = await r.json();
+    const p = j.params || {};
+    document.getElementById('cfg_shift_hours').value = p.shift_hours ?? 8;
+    document.getElementById('cfg_util').value       = p.utilization ?? 0.85;
+
+    const ed = p.depts?.ED || {};
+    document.getElementById('ed_dr').value  = ed.dr_per_hr ?? 2.4;
+    document.getElementById('ed_rn').value  = ed.rn_per_hr ?? 4.5;
+    document.getElementById('ed_adm').value = ed.admit_ratio ?? 0.18;
+
+    const rad = p.depts?.Radiology || {};
+    document.getElementById('rad_ratio').value      = rad.scan_ratio ?? 0.55;
+    document.getElementById('rad_ph').value         = rad.scans_per_hr_per_machine ?? 7.0;
+    document.getElementById('rad_peakshare').value  = p.imaging_peak_share ?? 0.40;
+
+    const beds = p.beds || {};
+    document.getElementById('beds_occ').value = beds.target_occupancy ?? 0.85;
+    const los = beds.LOS_days || {};
+    document.getElementById('los_im').value   = los.InternalMed ?? 4.0;
+    document.getElementById('los_card').value = los.Cardiology  ?? 3.0;
+    document.getElementById('los_ped').value  = los.Pediatrics  ?? 2.0;
+
+    document.getElementById('cfgStatus').textContent =
+      j.source?.override_exists ? 'Custom overrides active' : 'Using defaults';
+  }catch(e){
+    document.getElementById('cfgStatus').textContent = 'Failed to load settings';
+    console.error(e);
+  }
+}
+
+async function saveConfig(){
+  const payload = {
+    shift_hours: +document.getElementById('cfg_shift_hours').value,
+    utilization: +document.getElementById('cfg_util').value,
+    imaging_peak_share: +document.getElementById('rad_peakshare').value,
+    depts: {
+      ED: {
+        dr_per_hr: +document.getElementById('ed_dr').value,
+        rn_per_hr: +document.getElementById('ed_rn').value,
+        admit_ratio: +document.getElementById('ed_adm').value
+      },
+      Radiology: {
+        scan_ratio: +document.getElementById('rad_ratio').value,
+        scans_per_hr_per_machine: +document.getElementById('rad_ph').value
+      }
+    },
+    beds: {
+      target_occupancy: +document.getElementById('beds_occ').value,
+      LOS_days: {
+        InternalMed: +document.getElementById('los_im').value,
+        Cardiology:  +document.getElementById('los_card').value,
+        Pediatrics:  +document.getElementById('los_ped').value
+      }
+    }
+  };
+  const btn = document.getElementById('cfgSave');
+  btn.textContent = 'Saving…'; btn.disabled = true;
+  try{
+    const r = await fetch(BASE + '/ops/params', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const j = await r.json();
+    if(!r.ok){ throw new Error((j.errors||[j.error]).join('; ')); }
+    document.getElementById('cfgStatus').textContent = 'Saved ✓';
+    await loadOps(); // refresh roster using new params
+  }catch(e){
+    document.getElementById('cfgStatus').textContent = 'Save failed: ' + e.message;
+    console.error(e);
+  }finally{
+    btn.textContent = 'Save'; btn.disabled = false;
+  }
+}
+
+async function resetConfig(){
+  if(!confirm('Reset to defaults?')) return;
+  const btn = document.getElementById('cfgReset');
+  btn.textContent = 'Resetting…'; btn.disabled = true;
+  try{
+    await fetch(BASE + '/ops/params', { method: 'DELETE' });
+    document.getElementById('cfgStatus').textContent = 'Reset to defaults ✓';
+    await loadConfig();
+    await loadOps();
+  }catch(e){
+    document.getElementById('cfgStatus').textContent = 'Reset failed';
+    console.error(e);
+  }finally{
+    btn.textContent = 'Reset to defaults'; btn.disabled = false;
+  }
+}
+
+/* ====== Operations (staffing & capacity) ====== */
+async function loadOps(){
+  try{
+    const r = await fetch(BASE + '/ops/roster');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const data = await r.json();
+    document.getElementById('opsMeta').textContent =
+      `Generated at ${data.generated_at} · horizon ${data.horizon_days} days`;
+
+    // staff
+    const sTB = document.querySelector('#opsStaff tbody'); sTB.innerHTML = '';
+    data.staff_plan.forEach(x=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<td>${x.date}</td><td>${x.dept}</td><td>${x.visits}</td><td>${x.doctors}</td><td>${x.nurses}</td>`;
+      sTB.appendChild(tr);
+    });
+
+    // beds
+    const bTB = document.querySelector('#opsBeds tbody'); bTB.innerHTML = '';
+    data.beds_plan.forEach(x=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<td>${x.dept}</td><td>${x.beds_needed}</td><td>${x.los_days}</td><td>${Math.round(x.occupancy*100)}%</td>`;
+      bTB.appendChild(tr);
+    });
+
+    // imaging
+    const iTB = document.querySelector('#opsImg tbody'); iTB.innerHTML = '';
+    data.imaging_plan.forEach(x=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<td>${x.date}</td><td>${x.expected_scans}</td><td>${x.machines_needed}</td>`;
+      iTB.appendChild(tr);
+    });
+
+    // highlight surge days (diff vs previous day)
+    (function(){
+      const rows = Array.from(document.querySelectorAll('#opsStaff tbody tr'));
+      const dayMap = {};
+      rows.forEach(tr=>{
+        const [date, dept, , dr, rn] = Array.from(tr.children).map(td=>td.textContent.trim());
+        dayMap[date] = dayMap[date] || {};
+        dayMap[date][dept] = {dr: +dr, rn: +rn, tr};
+      });
+      const dates = Object.keys(dayMap).sort();
+      for(let i=1;i<dates.length;i++){
+        const prev = dayMap[dates[i-1]];
+        const cur  = dayMap[dates[i]];
+        Object.keys(cur).forEach(dept=>{
+          const a = cur[dept], b = prev && prev[dept];
+          if(b && (a.dr - b.dr >= 2 || a.rn - b.rn >= 2)){
+            a.tr.style.background = '#fff7ed'; // light orange
+          }
+        });
+      }
+    })();
+
+  }catch(e){
+    document.getElementById('opsMeta').textContent = '❌ Ops roster failed: '+e.message;
+    console.error(e);
+  }
+}
+
+/* ====== Main ====== */
+(async ()=>{
+  // Forecast
+  try{ drawForecast(await getJSON(BASE + '/forecast/visits')); }
+  catch(e){ document.getElementById('forecastMeta').textContent = '❌ Forecast fetch failed: ' + e.message; console.error(e); }
+
+  // Risk
+  try{ fillRiskTable(await getJSON(BASE + '/risk/readmit')); }
+  catch(e){ document.getElementById('riskNote').textContent = '❌ Risk fetch failed: ' + e.message; console.error(e); }
+
+  // Entities
+  try{
+    const ents = await getJSON(BASE + '/nlp/entities'); entsCache = ents;
+    renderEntities(ents, {minScore: 70, keyword: ''});
+    const minScoreEl = document.getElementById('minScore');
+    const kwEl = document.getElementById('searchBox');
+    minScoreEl.addEventListener('input', ()=> renderEntities(entsCache, {minScore:+minScoreEl.value, keyword: kwEl.value}));
+    kwEl.addEventListener('input', ()=> renderEntities(entsCache, {minScore:+minScoreEl.value, keyword: kwEl.value}));
+  }catch(e){
+    document.getElementById('entsNote').textContent = '❌ Entities fetch failed: ' + e.message;
+    console.error(e);
+  }
+
+  // Summary
+  await fetchSummary();
+  let refreshing=false;
+  document.getElementById('refreshSummary').addEventListener('click',async()=>{
+    if(refreshing) return; refreshing=true;
+    const btn = document.getElementById('refreshSummary');
+    btn.textContent='Refreshing…';
+    await fetchSummary();
+    btn.textContent='Refresh';
+    refreshing=false;
+  });
+
+  // Config center + Ops roster
+  await loadConfig();
+  await loadOps();
+
+  // Export entities CSV button already wired above
+})();
+</script>
+</body>
+</html>

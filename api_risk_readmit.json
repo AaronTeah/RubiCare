@@ -1,0 +1,126 @@
+{
+  "generated_at": "2025-09-20T08:27:39.136036Z",
+  "count": 30,
+  "patients": [
+    {
+      "patient_id": "P00250",
+      "risk_score": 0.42028985507246375
+    },
+    {
+      "patient_id": "P00072",
+      "risk_score": 0.36923076923076925
+    },
+    {
+      "patient_id": "P00123",
+      "risk_score": 0.34545454545454546
+    },
+    {
+      "patient_id": "P00317",
+      "risk_score": 0.34
+    },
+    {
+      "patient_id": "P00195",
+      "risk_score": 0.3389830508474576
+    },
+    {
+      "patient_id": "P00199",
+      "risk_score": 0.3382352941176471
+    },
+    {
+      "patient_id": "P00293",
+      "risk_score": 0.3333333333333333
+    },
+    {
+      "patient_id": "P00442",
+      "risk_score": 0.328125
+    },
+    {
+      "patient_id": "P00175",
+      "risk_score": 0.32727272727272727
+    },
+    {
+      "patient_id": "P00119",
+      "risk_score": 0.32558139534883723
+    },
+    {
+      "patient_id": "P00179",
+      "risk_score": 0.32432432432432434
+    },
+    {
+      "patient_id": "P00464",
+      "risk_score": 0.323943661971831
+    },
+    {
+      "patient_id": "P00181",
+      "risk_score": 0.3235294117647059
+    },
+    {
+      "patient_id": "P00346",
+      "risk_score": 0.3225806451612903
+    },
+    {
+      "patient_id": "P00010",
+      "risk_score": 0.3220338983050847
+    },
+    {
+      "patient_id": "P00218",
+      "risk_score": 0.32051282051282054
+    },
+    {
+      "patient_id": "P00356",
+      "risk_score": 0.32
+    },
+    {
+      "patient_id": "P00045",
+      "risk_score": 0.3188405797101449
+    },
+    {
+      "patient_id": "P00159",
+      "risk_score": 0.3103448275862069
+    },
+    {
+      "patient_id": "P00144",
+      "risk_score": 0.3090909090909091
+    },
+    {
+      "patient_id": "P00309",
+      "risk_score": 0.3090909090909091
+    },
+    {
+      "patient_id": "P00002",
+      "risk_score": 0.3076923076923077
+    },
+    {
+      "patient_id": "P00111",
+      "risk_score": 0.3076923076923077
+    },
+    {
+      "patient_id": "P00372",
+      "risk_score": 0.3076923076923077
+    },
+    {
+      "patient_id": "P00206",
+      "risk_score": 0.3064516129032258
+    },
+    {
+      "patient_id": "P00376",
+      "risk_score": 0.3050847457627119
+    },
+    {
+      "patient_id": "P00341",
+      "risk_score": 0.30434782608695654
+    },
+    {
+      "patient_id": "P00433",
+      "risk_score": 0.30357142857142855
+    },
+    {
+      "patient_id": "P00268",
+      "risk_score": 0.3
+    },
+    {
+      "patient_id": "P00417",
+      "risk_score": 0.2982456140350877
+    }
+  ]
+}

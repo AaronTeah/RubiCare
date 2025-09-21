@@ -1,0 +1,25 @@
+{
+  "shift_hours": 8,
+  "utilization": 0.85,
+
+  "depts": {
+    "ED":          { "dr_per_hr": 2.4, "rn_per_hr": 4.5, "admit_ratio": 0.18 },
+    "InternalMed": { "dr_per_hr": 2.2, "rn_per_hr": 3.8, "admit_ratio": 0.22 },
+    "Cardiology":  { "dr_per_hr": 2.0, "rn_per_hr": 3.2, "admit_ratio": 0.18 },
+    "Pediatrics":  { "dr_per_hr": 2.6, "rn_per_hr": 4.2, "admit_ratio": 0.10 },
+
+    /* Radiology 只用于估算机台需求 */
+    "Radiology":   { "scan_ratio": 0.55, "scans_per_hr_per_machine": 7.0 },
+
+    /* Surgery：若此处表示门诊术前/复诊场景，入院率应很低 */
+    "Surgery":     { "dr_per_hr": 0.8, "rn_per_hr": 1.6, "admit_ratio": 0.15 }
+  },
+
+  "beds": {
+    "LOS_days": { "InternalMed": 4.0, "Cardiology": 3.0, "Pediatrics": 2.0, "Surgery": 2.0 },
+    "target_occupancy": 0.85
+  },
+
+  "min_staff": { "dr": 1, "rn": 2 },   // RN 最低设成 2，避免“医生多护士少”
+  "max_staff": { "dr": 20, "rn": 40 }
+}

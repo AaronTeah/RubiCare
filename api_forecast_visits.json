@@ -1,0 +1,83 @@
+{
+  "generated_at": "2025-09-20T08:27:39.117098Z",
+  "horizon_days": 7,
+  "daily": [
+    {
+      "date": "2025-09-21",
+      "by_dept": {
+        "Cardiology": 26,
+        "ED": 74,
+        "InternalMed": 41,
+        "Pediatrics": 35,
+        "Radiology": 40,
+        "Surgery": 20
+      }
+    },
+    {
+      "date": "2025-09-22",
+      "by_dept": {
+        "Cardiology": 25,
+        "ED": 78,
+        "InternalMed": 43,
+        "Pediatrics": 35,
+        "Radiology": 42,
+        "Surgery": 24
+      }
+    },
+    {
+      "date": "2025-09-23",
+      "by_dept": {
+        "Cardiology": 28,
+        "ED": 82,
+        "InternalMed": 40,
+        "Pediatrics": 34,
+        "Radiology": 36,
+        "Surgery": 23
+      }
+    },
+    {
+      "date": "2025-09-24",
+      "by_dept": {
+        "Cardiology": 26,
+        "ED": 80,
+        "InternalMed": 43,
+        "Pediatrics": 32,
+        "Radiology": 33,
+        "Surgery": 23
+      }
+    },
+    {
+      "date": "2025-09-25",
+      "by_dept": {
+        "Cardiology": 25,
+        "ED": 84,
+        "InternalMed": 42,
+        "Pediatrics": 34,
+        "Radiology": 37,
+        "Surgery": 20
+      }
+    },
+    {
+      "date": "2025-09-26",
+      "by_dept": {
+        "Cardiology": 30,
+        "ED": 86,
+        "InternalMed": 43,
+        "Pediatrics": 34,
+        "Radiology": 34,
+        "Surgery": 23
+      }
+    },
+    {
+      "date": "2025-09-27",
+      "by_dept": {
+        "Cardiology": 30,
+        "ED": 83,
+        "InternalMed": 39,
+        "Pediatrics": 38,
+        "Radiology": 33,
+        "Surgery": 22
+      }
+    }
+  ]
+}
